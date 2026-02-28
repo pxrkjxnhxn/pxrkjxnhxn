@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor HQ - Fashion Journalist Desk</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&family=Pretendard:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- 사이드바 -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>EDITOR HQ<span>.</span></h1>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" data-target="daily-scheduler">데일리 스케줄</button>
+                <button class="nav-item" data-target="brand-db">브랜드 관리</button>
+                <button class="nav-item" data-target="mail-box">메일 발송</button>
+                <div style="flex-grow: 1;"></div>
+            </nav>
+        </aside>
+
+        <!-- 메인 화면 -->
+        <main class="main-content">
+            <!-- 0. 데일리 스케줄러 섹션 -->
+            <section id="daily-scheduler" class="view-section active">
+                <header class="section-header"
+                    style="display:flex; justify-content:space-between; align-items:flex-end;">
+                    <div>
+                        <h2>Daily Scheduler</h2>
+                        <p>오늘의 취재 일정 및 업무 진척도</p>
+                    </div>
+                    <button class="btn btn-outline btn-sm" onclick="resetDailyScheduler()"
+                        style="margin-bottom: 8px;">마감/초기화 🔄</button>
+                </header>
+
+                <div class="progress-wrapper">
+                    <div class="progress-info">
+                        <span>TODAY'S PROGRESS</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="daily-progress-bar"></div>
+                    </div>
+                </div>
+
+                <div class="kanban-board">
+                    <!-- 오늘 할 일 -->
+                    <div class="kanban-column" id="col-todo">
+                        <div class="column-header">
+                            <h3>📋 오늘 할 일 <span class="card-count" id="count-todo">0</span></h3>
+                        </div>
+                        <div class="card-list" data-status="todo" ondrop="drop(event)" ondragover="allowDrop(event)">
+                        </div>
+                    </div>
+
+                    <!-- 진행 중 -->
+                    <div class="kanban-column" id="col-doing">
+                        <div class="column-header">
+                            <h3>✍️ 진행 중 <span class="card-count" id="count-doing">0</span></h3>
+                        </div>
+                        <div class="card-list" data-status="doing" ondrop="drop(event)" ondragover="allowDrop(event)">
+                        </div>
+                    </div>
+
+                    <!-- 완료 -->
+                    <div class="kanban-column" id="col-done">
+                        <div class="column-header">
+                            <h3>✨ 완료 <span class="card-count" id="count-done">0</span></h3>
+                        </div>
+                        <div class="card-list" data-status="done" ondrop="drop(event)" ondragover="allowDrop(event)">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 1. 브랜드 관리 섹션 -->
+            <section id="brand-db" class="view-section">
+                <header class="section-header">
+                    <h2>Brand Directory</h2>
+                    <p>취재처 및 브랜드 데이터베이스</p>
+                </header>
+
+                <div class="content-grid brand-grid">
+                    <!-- 브랜드 추가 폼 -->
+                    <div class="panel add-brand-panel">
+                        <h3>신규 브랜드 등록</h3>
+                        <form id="brand-form">
+                            <div class="form-group">
+                                <label>브랜드명</label>
+                                <input type="text" id="brand-name" placeholder="예: 르메르" required>
+                            </div>
+                            <div class="form-group">
+                                <label>담당자 및 연락처</label>
+                                <input type="text" id="brand-contact" placeholder="예: 김홍보 대리 (010-0000-0000)" required>
+                            </div>
+                            <div class="form-group">
+                                <label>브랜드 성격 (톤앤매너)</label>
+                                <select id="brand-tone" required>
+                                    <option value="" disabled selected>브랜드 성격 선택</option>
+                                    <option value="럭셔리/하이엔드">럭셔리/하이엔드</option>
+                                    <option value="클래식/헤리티지">클래식/헤리티지</option>
+                                    <option value="컨템포러리">컨템포러리</option>
+                                    <option value="스트릿/힙함">스트릿/힙함</option>
+                                    <option value="아웃도어/고프코어">아웃도어/고프코어</option>
+                                    <option value="키즈">키즈</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-dark w-100">등록하기</button>
+                        </form>
+                    </div>
+
+                    <!-- 브랜드 리스트 -->
+                    <div class="panel list-brand-panel">
+                        <div class="panel-header">
+                            <h3>등록된 브랜드 <span id="brand-count">(0)</span></h3>
+                        </div>
+                        <div class="brand-list" id="brand-list">
+                            <!-- JS를 통해 렌더링 됩니다 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. 메일 발송 비서 섹션 -->
+            <section id="mail-box" class="view-section">
+                <header class="section-header">
+                    <h2>Mail Assistant</h2>
+                    <p>브랜드 맞춤형 섭외 메일 초안 작성</p>
+                </header>
+
+                <div class="content-grid mail-grid">
+                    <!-- 메일 설정 패널 -->
+                    <div class="panel mail-settings">
+                        <h3>메일 발송 옵션</h3>
+                        <div class="form-group">
+                            <label>수신 브랜드</label>
+                            <select id="mail-brand-select">
+                                <option value="" disabled selected>브랜드를 선택하세요</option>
+                                <!-- Options generated from DB -->
+                            </select>
+                            <div id="mail-brand-hint" class="brand-hint"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>메일 목적</label>
+                            <select id="mail-purpose">
+                                <option value="기획 취재">특별 기획 취재 요청</option>
+                                <option value="인터뷰">디렉터/실무자 인터뷰 섭외</option>
+                                <option value="신제품 투어">신제품 프레젠테이션/쇼룸 투어</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>추가 강조 내용 (선택)</label>
+                            <input type="text" id="mail-extra" placeholder="예: 이번 시즌 아우터 라인업 집중 조명">
+                        </div>
+
+                        <button class="btn btn-dark w-100" onclick="generateMail()">초안 생성 ✨</button>
+                    </div>
+
+                    <!-- 초안 결과 패널 -->
+                    <div class="panel mail-result-area">
+                        <div class="result-header">
+                            <h3>생성된 메일 초안</h3>
+                            <button class="btn-copy" onclick="copyMail()">복사하기 ✂️</button>
+                        </div>
+                        <textarea id="mail-output" class="mail-paper" readonly
+                            placeholder="지정된 브랜드의 성향을 분석하여 와이드 메일(단체 메일) 느낌이 철저히 배제된, 품격 있고 핏한 섭외 메일 초안을 작성합니다. 좌측에서 옵션을 선택하고 '초안 생성'을 눌러주세요."></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. 카드뉴스/인터뷰 기획 섹션 -->
+            <section id="extra-zone" class="view-section">
+                <header class="section-header">
+                    <h2>Card News & Interview</h2>
+                    <p>카드뉴스 기획 및 인터뷰 사전 질의서 템플릿 (준비 중)</p>
+                </header>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- 모닝 킥오프 모달 -->
+    <div id="kickoff-modal" class="modal-overlay">
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2>오늘의 취재 일정을 구조화하세요</h2>
+                <button class="btn-close" onclick="closeKickoffModal()">&times;</button>
+            </header>
+
+            <div class="modal-body">
+                <div class="form-group template-group">
+                    <label>빠른 템플릿 선택 (루틴)</label>
+                    <div class="template-buttons">
+                        <button class="btn-template" onclick="fillTemplate('📰 기사 작성')">📰 기사 작성</button>
+                        <button class="btn-template" onclick="fillTemplate('📧 업체 메일링')">📧 업체 메일링</button>
+                        <button class="btn-template" onclick="fillTemplate('🎤 인터뷰 준비')">🎤 인터뷰 준비</button>
+                        <button class="btn-template" onclick="fillTemplate('✍️ 최종 마감')">✍️ 최종 마감</button>
+                        <button class="btn-template" onclick="fillTemplate('📱 SNS 콘텐츠')">📱 SNS 콘텐츠</button>
+                    </div>
+                </div>
+
+                <div class="form-group grid-2-col">
+                    <div>
+                        <label>긴급도</label>
+                        <select id="kickoff-urgency">
+                            <option value="보통">✅ 보통</option>
+                            <option value="중요">🔥 중요</option>
+                            <option value="긴급">🚨 긴급</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>마감 기한 (D-Day)</label>
+                        <input type="date" id="kickoff-deadline">
+                    </div>
+                </div>
+
+                <div class="form-group grid-2-col">
+                    <div>
+                        <label>카테고리</label>
+                        <select id="kickoff-category">
+                            <option value="일반">📌 일반 업무</option>
+                            <option value="골프">⛳️ 골프</option>
+                            <option value="캐주얼">👖 캐주얼</option>
+                            <option value="키즈">🧸 키즈</option>
+                            <option value="상권">🏙️ 상권</option>
+                            <option value="AI">🤖 AI</option>
+                            <option value="르포">📸 르포</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>예상 소요 시간</label>
+                        <select id="kickoff-time">
+                            <option value="30m">30분</option>
+                            <option value="1h">1시간</option>
+                            <option value="2h">2시간</option>
+                            <option value="3h+">3시간 이상</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>상세 내용 (직접 입력)</label>
+                    <input type="text" id="kickoff-text" placeholder="예: 무신사 스탠다드 팝업 스토어 취재안 정리" required
+                        onkeydown="if(event.key==='Enter') submitKickoffTask()">
+                </div>
+            </div>
+
+            <footer class="modal-footer">
+                <button class="btn btn-outline" onclick="closeKickoffModal()">취소</button>
+                <button class="btn btn-dark" onclick="submitKickoffTask()">일정 추가하기</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- 업무 수정 모달 -->
+    <div id="task-edit-modal" class="modal-overlay">
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2>업무 상세 확인 및 변경</h2>
+                <button class="btn-close" onclick="closeTaskEditModal()">&times;</button>
+            </header>
+
+            <div class="modal-body">
+                <div class="form-group grid-2-col">
+                    <div>
+                        <label>긴급도</label>
+                        <select id="edit-urgency">
+                            <option value="보통">✅ 보통</option>
+                            <option value="중요">🔥 중요</option>
+                            <option value="긴급">🚨 긴급</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>마감 기한 (D-Day)</label>
+                        <input type="date" id="edit-deadline">
+                    </div>
+                </div>
+
+                <div class="form-group grid-2-col">
+                    <div>
+                        <label>카테고리</label>
+                        <select id="edit-category">
+                            <option value="일반">📌 일반 업무</option>
+                            <option value="골프">⛳️ 골프</option>
+                            <option value="캐주얼">👖 캐주얼</option>
+                            <option value="키즈">🧸 키즈</option>
+                            <option value="상권">🏙️ 상권</option>
+                            <option value="AI">🤖 AI</option>
+                            <option value="르포">📸 르포</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>예상 소요 시간</label>
+                        <select id="edit-time">
+                            <option value="30m">30분</option>
+                            <option value="1h">1시간</option>
+                            <option value="2h">2시간</option>
+                            <option value="3h+">3시간 이상</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>상세 내용</label>
+                    <textarea id="edit-text" placeholder="예: 무신사 스탠다드 팝업 스토어 취재안 정리 (단축키 없음)" required
+                        style="height: 120px; border-radius: 12px; padding: 16px; font-size: 15px; border: none; background: #f2f4f6; width: 100%; box-sizing: border-box; resize: vertical;"></textarea>
+                </div>
+
+                <div class="form-group" style="margin-top: 24px; text-align: center;">
+                    <div style="font-size: 13px; color: #6b7684; margin-bottom: 12px; font-weight: 500;">🤖 AI 비서 협업
+                    </div>
+                    <button class="btn btn-dark" onclick="sendTaskToGemini()"
+                        style="width: 100%; padding: 16px; font-size: 15px; border-radius: 14px; background-color: #3182f6; border: none;">Gemini로
+                        원고/기획 보내기 ✨</button>
+                </div>
+            </div>
+
+            <footer class="modal-footer">
+                <button class="btn btn-outline" onclick="closeTaskEditModal()">취소</button>
+                <button class="btn btn-dark" onclick="saveTaskEdit()">변경사항 저장</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Libraries for DOCX export/import -->
+    <script src="https://unpkg.com/docx@8.5.0/build/index.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
